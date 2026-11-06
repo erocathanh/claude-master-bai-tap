@@ -1,0 +1,14 @@
+{
+  "name": "hop-thu-ai-mcp",
+  "version": "1.0.0",
+  "description": "MCP server: hộp thư chung để nhiều AI trên cùng một máy gửi tin cho nhau",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2"
+  }
+}

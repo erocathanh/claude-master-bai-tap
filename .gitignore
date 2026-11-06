@@ -1,0 +1,10 @@
+.DS_Store
+node_modules/
+# your own working files stay out of the repo
+nguyen-lieu-noi-quy.md
+bai-tap-*_*.md
+CLAUDE_nha_*.md
+CLAUDE_du_an_*.md
+.env*
+.claude/settings.local.json
+CLAUDE.local.md

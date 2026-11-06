@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(CAC-DU-AN/**/THAM-KHAO/**)",
+      "Edit(CAC-DU-AN/**/BAN-MAU/**)",
+      "Bash(rm:*)"
+    ]
+  }
+}
