@@ -26,16 +26,22 @@ Gói này là một MCP server: một chương trình nhỏ chạy kèm ứng d�
 
 ## Cài trên Windows
 
-1. Bấm chuột phải vào tệp zip, chọn Extract All; nếu tải từ GitHub thì vào thư mục `claude-master-bai-tap-main` vừa giải nén, thấy hai lớp cùng tên thì vào tới lớp có các thư mục bài; đặt thư mục `hop-thu-ai-mcp` vào ổ `C:\` để có `C:\hop-thu-ai-mcp`, trong đó có tệp `index.js`.
-2. Mở thư mục `C:\hop-thu-ai-mcp` trong File Explorer, bấm vào thanh địa chỉ, gõ `cmd` rồi bấm Enter. Cửa sổ Command Prompt mở ra, đứng sẵn trong thư mục đó.
+1. Bấm chuột phải vào tệp zip, chọn Extract All; nếu tải từ GitHub thì vào thư mục `claude-master-bai-tap-main` vừa giải nén, thấy hai lớp cùng tên thì vào tới lớp có các thư mục bài; đặt thư mục `hop-thu-ai-mcp` vào chỗ bạn sẽ để lâu dài, ví dụ `C:\hop-thu-ai-mcp`. Bên trong phải thấy tệp `index.js`.
+2. Mở thư mục đó trong File Explorer, bấm vào thanh địa chỉ, gõ `cmd` rồi bấm Enter. Cửa sổ Command Prompt mở ra, đứng sẵn trong thư mục đó.
 3. Cài thư viện cần thiết (máy cần có mạng): gõ `npm install` rồi bấm Enter.
-4. Đăng ký với Claude Code:
+4. Đăng ký với Claude Code. Gõ dòng dưới, nhớ để một dấu cách sau chữ `node`, và chưa bấm Enter:
+
+   ```
+   claude mcp add --scope user hop-thu-ai -- node
+   ```
+
+   Kéo tệp `index.js` từ File Explorer thả vào cửa sổ cmd. Đường dẫn đầy đủ của tệp sẽ tự hiện ra sau chữ `node`. Giờ mới bấm Enter.
+
+   Nếu không kéo thả được, gõ đủ đường dẫn trong ngoặc kép, ví dụ:
 
    ```
    claude mcp add --scope user hop-thu-ai -- node "C:\hop-thu-ai-mcp\index.js"
    ```
-
-   Nếu bạn giải nén ở chỗ khác: gõ `claude mcp add --scope user hop-thu-ai -- node` và một dấu cách, kéo tệp `index.js` từ File Explorer thả vào cửa sổ cmd, rồi bấm Enter.
 
 Nếu bạn dùng PowerShell và gặp lỗi «running scripts is disabled», hãy làm lại bằng cmd như bước 2.
 

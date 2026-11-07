@@ -82,7 +82,7 @@ function localTime(d = new Date()) {
 function readMessages() {
   if (!fs.existsSync(LOG_FILE)) return [];
   const messages = [];
-  for (const line of fs.readFileSync(LOG_FILE, 'utf8').split('\n')) {
+  for (const line of fs.readFileSync(LOG_FILE, 'utf8').replace(/^\uFEFF/, '').split('\n')) {
     if (!line.trim()) continue;
     try {
       messages.push(JSON.parse(line));
@@ -97,7 +97,7 @@ function readMessages() {
 function readAcks() {
   if (!fs.existsSync(ACK_FILE)) return {};
   try {
-    const data = JSON.parse(fs.readFileSync(ACK_FILE, 'utf8'));
+    const data = JSON.parse(fs.readFileSync(ACK_FILE, 'utf8').replace(/^\uFEFF/, ''));
     return data && typeof data === 'object' && !Array.isArray(data) ? data : {};
   } catch {
     console.error('[hop-thu-ai] da-doc.json is damaged, treating it as empty');
@@ -114,7 +114,9 @@ function writeFileAtomic(file, text) {
   } catch {
     // Windows can refuse the rename while another program has the file open.
     fs.writeFileSync(file, text, 'utf8');
-    fs.rmSync(tmp, { force: true });
+    try {
+      fs.rmSync(tmp, { force: true });
+    } catch { /* a leftover temp file is harmless */ }
   }
 }
 
@@ -128,7 +130,8 @@ async function withLock(fn) {
       fs.mkdirSync(LOCK_DIR);
       break; // we hold the lock
     } catch (err) {
-      if (err.code !== 'EEXIST') throw err;
+      // Windows reports EPERM or EBUSY while a just-removed folder is still held open.
+      if (!['EEXIST', 'EPERM', 'EBUSY'].includes(err.code)) throw err;
     }
     let stale = false;
     try {
