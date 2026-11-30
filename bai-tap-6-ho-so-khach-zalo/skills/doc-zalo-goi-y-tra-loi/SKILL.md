@@ -27,8 +27,8 @@ Skill chạy trong phiên Claude Code của **app Claude trên máy tính (Claud
 
 ### Bước 1 — Mở Zalo và để học viên tự quét mã QR
 1. Gọi `mcp__Claude_Browser__preview_start` với `url: https://chat.zalo.me/`.
-2. Chờ vài giây rồi gọi `get_page_text`: thấy tiêu đề `Zalo - <tên tài khoản>` là đã đăng nhập (AI không in lại tên tài khoản cá nhân lên báo cáo công khai).
-3. Nếu trang hiện màn hình mã QR: nhờ học viên tự mở ứng dụng Zalo trên điện thoại và quét mã QR. **AI không chụp màn hình, không đọc chữ trên màn hình mã QR, không đăng nhập hộ.** Chờ học viên báo «xong» rồi mới đi tiếp.
+2. Chờ vài giây rồi **CHỈ đọc tiêu đề thẻ**: dùng `mcp__Claude_Browser__tabs_context`, hoặc đọc `document.title` qua `mcp__Claude_Browser__javascript_tool` (thay tên tài khoản bằng chữ giữ chỗ trước khi in). **Không gọi `get_page_text`, không chụp màn hình ở bước này**, vì trang có thể đang là màn mã QR.
+3. Tiêu đề «Zalo - <tên tài khoản>» là đã đăng nhập. Tiêu đề khác là trang mã QR: nhờ học viên quét mã bằng điện thoại, **AI không đăng nhập hộ, không đọc chữ hay chụp màn đó**; học viên báo «xong» thì đọc lại tiêu đề.
 4. Nếu Zalo báo «Bạn đang mở Zalo trên một Tab khác…», hỏi học viên trước rồi mới bấm «Kích hoạt» và chờ `#conversationList .msg-item` hiện ra.
 
 ### Bước 2 — Nới khung, nạp bộ đọc và lọc bằng danh sách bỏ qua riêng

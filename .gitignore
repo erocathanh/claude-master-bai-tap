@@ -8,3 +8,5 @@ CLAUDE_du_an_*.md
 .env*
 .claude/settings.local.json
 CLAUDE.local.md
+# customer data from exercise 6 (Zalo, customer wall) stays on your own machine
+du-lieu-rieng/

@@ -30,7 +30,7 @@
 
 | # | Hội thoại | Vì sao chưa chắc | Chủ chốt | Cập nhật danh sách bỏ qua |
 |---|---|---|---|---|
-| 1 | `Liên hệ 03` (mục Khác) | Nhắn qua người quen nhưng chưa nói rõ hỏi thuê thiết kế hay chào hợp tác | Chị Khuê xác nhận: «Người quen giới thiệu khách tiềm năng, để vào danh sách theo dõi» | Đã thêm vào nhóm theo dõi để không bỏ sót lần sau |
+| 1 | `Liên hệ 03` (mục Khác) | Nhắn qua người quen nhưng chưa nói rõ hỏi thuê thiết kế hay chào hợp tác | Chị Khuê xác nhận: «Người quen giới thiệu khách tiềm năng, để vào danh sách theo dõi» | Đã thêm vào `luon_doc` để không bỏ sót lần sau |
 
 ---
 
