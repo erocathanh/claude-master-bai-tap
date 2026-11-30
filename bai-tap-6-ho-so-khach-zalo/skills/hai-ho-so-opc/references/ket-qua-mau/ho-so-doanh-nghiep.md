@@ -2,7 +2,7 @@
 
 > (dấu giờ do máy sinh lúc chạy)
 
-> Chín ngăn dưới đây đúng bằng chín ngăn trên slide 16. Ngăn trống không phải lỗi —
+> Chín ngăn dưới đây gom đủ các mảng cốt lõi của doanh nghiệp bạn để AI hiểu việc, không tự đoán. Ngăn trống không phải lỗi —
 > nó là **việc phải bồi**, và nhìn thấy chỗ trống dễ hơn nhớ ra chỗ trống.
 
 ## Công ty

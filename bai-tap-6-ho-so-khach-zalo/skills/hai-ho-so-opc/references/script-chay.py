@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """script-chay.py — dựng BỘ NÃO THỨ HAI (hai hồ sơ) từ dữ liệu thô, chạy một mạch, KHÔNG HỎI.
 
-Đi đúng mạch bài OPC buổi 1:
+Đi đúng mạch:
     GOM  →  XẾP (hồ sơ doanh nghiệp · hồ sơ khách 9 ô · tiếng nói của khách)
          →  BỒI (ô mỏng thì ghi «chưa có dữ liệu — cần bồi», KHÔNG hỏi)
          →  SOÁT 4 LỖI DỮ LIỆU  →  THIẾT KẾ GIÁ TRỊ  →  1 QUY TRÌNH MẪU
@@ -11,10 +11,10 @@ Thiếu dữ liệu thì GHI RA, không dừng lại hỏi. Kết thúc luôn in
 """
 import json, io, os, re, sys, pathlib, collections
 
-# 9 ô của KHUNG HỒ SƠ KHÁCH — đúng thứ tự dạy trên lớp (slide 18)
+# 9 ô của KHUNG HỒ SƠ KHÁCH — đúng thứ tự
 O = ["01-WHO", "02-JOBS", "03-PAINS", "04-GAINS", "05-TRIGGERS",
      "06-OBJECTIONS", "07-LANGUAGE", "08-BUYING-JOURNEY", "09-VOICE-OF-CUSTOMER"]
-# ⚠️ TÊN Ô phải ĐÚNG CHỮ HỌC VIÊN VỪA NHÌN THẤY trên slide 18 — đây là chữ hiện ra màn:
+# ⚠️ TÊN Ô phải ĐÚNG CHỮ — đây là chữ hiện ra màn:
 #    «Khách là ai · Đang cố làm gì · Khó chịu gì · Muốn đạt gì · Lúc đi tìm ·
 #     Vì sao chưa mua · Từ họ dùng · Chặng mua · Câu vàng»
 #    Mã chữ Anh (01-WHO…) lùi ra SAU, chỉ để máy xếp thứ tự — học viên đọc chữ Việt trước.
@@ -25,7 +25,7 @@ TEN_O = {"01-WHO":"Khách là ai", "02-JOBS":"Đang cố làm gì",
          "09-VOICE-OF-CUSTOMER":"Câu vàng"}
 MONG = 3   # dưới ngần này thẻ thì ô coi là MỎNG, phải ghi «cần bồi»
 
-# 9 NGĂN hồ sơ doanh nghiệp — đúng chữ trên slide 16 «HỒ SƠ DOANH NGHIỆP BẢN TỐI THIỂU»
+# 9 NGĂN hồ sơ doanh nghiệp — «HỒ SƠ DOANH NGHIỆP BẢN TỐI THIỂU»
 NGAN_DN = ["Công ty", "Thương hiệu", "Sản phẩm", "Giá trị chào bán", "Tiếp thị",
            "Bán hàng", "Phục vụ", "Con người", "Quy tắc kinh doanh"]
 DAU_DN = {
@@ -117,7 +117,7 @@ def xep(manh):
     return khach, dn, chua_xep
 
 def soat_4_loi(khach, dn, chua_xep, nguon):
-    """4 LỖI DỮ LIỆU của slide 10 — mỗi lỗi trả về (có bị không, số đo)."""
+    """4 LỖI DỮ LIỆU — mỗi lỗi trả về (có bị không, số đo)."""
     thieu = [o for o in O if len(khach[o]) == 0]
     mong  = [o for o in O if 0 < len(khach[o]) < MONG]
     return [
@@ -138,7 +138,7 @@ def viet(dic, khach, dn, chua_xep, nguon, loi):
     # ── hồ sơ khách ──
     r = ["# Hồ sơ khách hàng — bản tối thiểu", "", "> Sinh bằng máy từ dữ liệu thô. %s" % gio, ""]
     for o in O:
-        # chữ Việt LÊN TRƯỚC (đúng slide 18), mã chỉ còn hai số trong ngoặc để xếp thứ tự
+        # chữ Việt LÊN TRƯỚC, mã chỉ còn hai số trong ngoặc để xếp thứ tự
         r += ["## %s (%s)" % (TEN_O[o], o[:2]), ""]
         if not khach[o]:
             r += ["_chưa có dữ liệu — cần bồi_", ""]
@@ -151,9 +151,9 @@ def viet(dic, khach, dn, chua_xep, nguon, loi):
             r.append("")
     (dic / "ho-so-khach-hang.md").write_text("\n".join(r), encoding="utf-8")
 
-    # ── hồ sơ doanh nghiệp — ĐỦ 9 NGĂN của slide 16 ──
+    # ── hồ sơ doanh nghiệp — ĐỦ 9 NGĂN ──
     # Ngăn nào chưa có dữ liệu thì VẪN HIỆN RA kèm «cần bồi». Đó chính là BẢN ĐỒ CHỖ TRỐNG;
-    # gộp hết vào một mục thì bản đồ ấy biến mất, và nửa hồ sơ này không soi được vào slide 16.
+    # gộp hết vào một mục thì bản đồ ấy biến mất.
     ngan = {k: [] for k in NGAN_DN}
     con_lai = []
     for m in dn:
@@ -165,7 +165,7 @@ def viet(dic, khach, dn, chua_xep, nguon, loi):
                 break
         (ngan[vao] if vao else con_lai).append(m)
     r = ["# Hồ sơ doanh nghiệp — bản tối thiểu (9 ngăn)", "", "> %s" % gio, "",
-         "> Chín ngăn dưới đây đúng bằng chín ngăn trên slide 16. Ngăn trống không phải lỗi —",
+         "> Chín ngăn dưới đây gom đủ các mảng cốt lõi của doanh nghiệp bạn để AI hiểu việc, không tự đoán. Ngăn trống không phải lỗi —",
          "> nó là **việc phải bồi**, và nhìn thấy chỗ trống dễ hơn nhớ ra chỗ trống.", ""]
     for k in NGAN_DN:
         r += ["## %s" % k, ""]
@@ -194,15 +194,15 @@ def viet(dic, khach, dn, chua_xep, nguon, loi):
          "| Mẩu chưa xếp được | %d |" % len(chua_xep),
          "| Ô đủ dày (từ %d thẻ) | %d/%d |" % (MONG, sum(1 for o in O if len(khach[o]) >= MONG), len(O)),
          "",
-         "## Bốn lỗi dữ liệu — soát theo slide 10", "",
+         "## Bốn lỗi dữ liệu", "",
          "| Lỗi | Đang mắc | Số đo |", "|---|---|---|"]
     for ten, mac, do in loi:
         r.append("| %s | %s | %s |" % (ten, "CÓ" if mac else "không", do))
-    r += ["", "## Từ hồ sơ ra thiết kế giá trị (slide 20)", ""]
+    r += ["", "## Từ hồ sơ ra thiết kế giá trị", ""]
     dau_nhat = sorted(O, key=lambda o: -len(khach[o]))[0]
     r += ["Ô dày nhất lúc này là **%s** (%d mẩu)." % (TEN_O[dau_nhat], len(khach[dau_nhat])),
           "Đó là chỗ nên thiết kế giá trị trước, vì nó có bằng chứng nhiều nhất.", "",
-          "## Một quy trình mẫu cho người-làm-thay (slide 24)", "",
+          "## Một quy trình mẫu cho người-làm-thay", "",
           "1. Mở hồ sơ khách, đọc ô %s và ô %s." % (TEN_O[dau_nhat], TEN_O["07-LANGUAGE"]),
           "2. Viết nháp bằng đúng lời khách đang dùng, không đổi sang lời mình.",
           "3. Soát lại bằng hồ sơ doanh nghiệp: có đúng giọng và đúng thứ mình bán không.",

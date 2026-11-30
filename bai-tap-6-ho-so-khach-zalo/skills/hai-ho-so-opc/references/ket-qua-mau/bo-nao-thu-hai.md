@@ -15,7 +15,7 @@ Thiếu một nửa thì AI vẫn phải đoán.
 | Mẩu chưa xếp được | 0 |
 | Ô đủ dày (từ 3 thẻ) | 9/9 |
 
-## Bốn lỗi dữ liệu — soát theo slide 10
+## Bốn lỗi dữ liệu
 
 | Lỗi | Đang mắc | Số đo |
 |---|---|---|
@@ -24,12 +24,12 @@ Thiếu một nửa thì AI vẫn phải đoán.
 | Dữ liệu CHƯA CÓ CẤU TRÚC | không | 0 mẩu chưa xếp được vào ô nào |
 | Dữ liệu CHƯA LẤY ĐÚNG LÚC | không | 0 ô mỏng dưới 3 thẻ: không |
 
-## Từ hồ sơ ra thiết kế giá trị (slide 20)
+## Từ hồ sơ ra thiết kế giá trị
 
 Ô dày nhất lúc này là **Khách là ai** (3 mẩu).
 Đó là chỗ nên thiết kế giá trị trước, vì nó có bằng chứng nhiều nhất.
 
-## Một quy trình mẫu cho người-làm-thay (slide 24)
+## Một quy trình mẫu cho người-làm-thay
 
 1. Mở hồ sơ khách, đọc ô Khách là ai và ô Từ họ dùng.
 2. Viết nháp bằng đúng lời khách đang dùng, không đổi sang lời mình.
