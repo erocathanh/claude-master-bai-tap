@@ -2,7 +2,8 @@
 """che-pii.py — che thông tin nhận dạng người thật, và TỰ CHỨNG MINH thước còn sống.
 
 Dùng: python3 che-pii.py <tệp-hoặc-thư-mục> ...        → che tại chỗ
-      python3 che-pii.py --do  <tệp-hoặc-thư-mục> ...  → chỉ ĐẾM, không sửa
+      python3 che-pii.py --do  <tệp-hoặc-thư-mục> ...  → chỉ ĐẾM, không sửa; còn PII thì thoát mã 1,
+                                                         đường sai hoặc không đọc được tệp nào thì thoát mã 2
       python3 che-pii.py --tu-thu                       → chạy đối chứng dương rồi thoát
 
 Luật: mọi lần báo «sạch» phải kèm đối chứng dương (--tu-thu), vì phép đếm ra 0
@@ -12,7 +13,11 @@ import re, sys, pathlib, unicodedata
 
 # ── các mẫu bắt PII ────────────────────────────────────────────────────────────
 MAU = [
-    ("dien-thoai-vn", re.compile(r'(?<!\d)(?:\+?84|0)(?:3|5|7|8|9)\d{8}(?!\d)')),
+    # Vietnamese mobile numbers are often typed with a space, dot or dash between digit groups.
+    # The two digits after the leading zero (or after the country code) must be contiguous, then one
+    # optional separator is allowed before each remaining digit; this keeps dates, clock times and
+    # lists of two-digit numbers out (fix proposed by the independent reviewer, 30/11/2026).
+    ("dien-thoai-vn", re.compile(r'(?<!\d)(?:\+?84[\s.\-]?|0)(?:3|5|7|8|9)\d(?:[\s.\-]?\d){7}(?!\d)')),
     ("dien-thoai-uk", re.compile(r'(?<!\d)(?:\+?44\s?7|07)\d{9}(?!\d)')),
     ("email",         re.compile(r'[\w.\-+]+@[\w\-]+\.[\w.\-]+')),
     ("link-ca-nhan",  re.compile(r'(?:facebook\.com|fb\.com|zalo\.me|m\.me)/[\w.\-]+')),
@@ -62,15 +67,17 @@ def che(van, ten_that=()):
 
 def _tu_thu():
     """ĐỐI CHỨNG DƯƠNG: dựng mẫu CHẮC CHẮN có PII, thước phải bắt được từng loại."""
-    # ⚠️ SÁU DÒNG DƯỚI LÀ MẪU THỬ BỊA RA, KHÔNG phải dữ liệu người thật.
+    # ⚠️ TÁM DÒNG DƯỚI LÀ MẪU THỬ BỊA RA, KHÔNG phải dữ liệu người thật.
     # Chúng CỐ Ý trông giống PII — nếu làm cho chúng vô hại thì phép thử mất tác dụng.
-    # ⇒ Ở đây có SÁU mẫu thử. Máy quét khác nhau sẽ ra số khác nhau, và đều đúng:
-    #   · thước trong tệp này báo 5 — mẫu TÊN NGƯỜI chỉ bắt được khi có ten-that.txt,
+    # ⇒ Ở đây có TÁM mẫu thử. Máy quét khác nhau sẽ ra số khác nhau, và đều đúng:
+    #   · thước trong tệp này báo 7 — mẫu TÊN NGƯỜI chỉ bắt được khi có ten-that.txt,
     #     mà tệp đó cố ý KHÔNG đi kèm skill;
-    #   · thước bắt tên theo cách khác sẽ báo 6, thậm chí hơn nếu đếm mỗi lần xuất hiện.
-    #   Nói cho đúng là «sáu MẪU THỬ», đừng nói «năm dấu vết» — hai thứ đó đếm khác nhau.
+    #   · thước bắt tên theo cách khác sẽ báo 8, thậm chí hơn nếu đếm mỗi lần xuất hiện.
+    #   Nói cho đúng là «tám MẪU THỬ», đừng nói «bảy dấu vết» — hai thứ đó đếm khác nhau.
     thu = [
         ("dien-thoai-vn", "gọi em qua 0912345678 nhé"),
+        ("dien-thoai-vn", "số em 0912 345 678 nha"),
+        ("dien-thoai-vn", "hoặc +84 912.345.678 cũng được"),
         ("dien-thoai-uk", "số bên này 07700900123"),
         ("email",         "gửi vào nguoi.mau@vi-du-khong-co-that.test giúp"),
         ("link-ca-nhan",  "kết bạn facebook.com/nguoi.mau.khong.co.that"),
@@ -83,16 +90,22 @@ def _tu_thu():
         bat = [l for l, _ in quet(cau, ten_that)]
         if loai not in bat:
             hong.append((loai, cau, bat))
-    # đối chứng ÂM: câu sạch thì phải KHÔNG bắt gì
-    sach = "khách nói bên dự án đang tắc ở khâu chốt báo giá"
-    thua = quet(sach, ten_that)
+    # đối chứng ÂM: câu sạch thì phải KHÔNG bắt gì — kể cả ngày, giờ và dãy số hai chữ số
+    sach_ds = [
+        "khách nói công ty em đang tắc ở khâu chốt đơn",
+        "lịch 05.08.2026 và 08-09-2026, giờ 09.30 tới 11.00",
+        "chọn bài 05 06 07 08 09 ở phòng 03 05 07 09 11",
+    ]
+    thua = [(c, quet(c, ten_that)) for c in sach_ds if quet(c, ten_that)]
 
     print("── ĐỐI CHỨNG DƯƠNG: thước có bắt được thứ CHẮC CHẮN có không ──")
     for loai, cau in thu:
         bat = [l for l, _ in quet(cau, ten_that)]
         print("   %-14s %s  «%s»" % (loai, "BẮT ĐƯỢC" if loai in bat else "TRƯỢT — THƯỚC GÃY", cau))
     print("── ĐỐI CHỨNG ÂM: câu sạch phải im ──")
-    print("   %s  «%s»" % ("im (đúng)" if not thua else "KÊU NHẦM: %s" % thua, sach))
+    for c in sach_ds:
+        bat = quet(c, ten_that)
+        print("   %s  «%s»" % ("im (đúng)" if not bat else "KÊU NHẦM: %s" % bat, c))
     ok = not hong and not thua
     print("\n⇒ %s" % ("THƯỚC SỐNG — số 0 do nó báo mới đáng tin" if ok
                       else "THƯỚC GÃY — chưa được báo sạch cho bất kỳ tệp nào"))
@@ -108,14 +121,25 @@ if __name__ == "__main__":
         sys.exit(_tu_thu())
     chi_do = "--do" in dt
     dt = [x for x in dt if not x.startswith("--")]
+    if not dt:
+        print("   thiếu đường tệp hoặc thư mục — chưa được báo sạch")
+        sys.exit(2)
+    sai = [d for d in dt if not pathlib.Path(d).expanduser().exists()]
+    if sai:
+        print("   KHÔNG có đường: %s — chưa được báo sạch" % ", ".join(sai))
+        sys.exit(2)
     ten_that = nap_ten_that(pathlib.Path(__file__).parent / "ten-that.txt")
     tong = 0
+    doc = 0
+    khong_doc = []
     for d in dt:
         for f in _di(d):
             try:
                 van = f.read_text(encoding="utf-8")
             except Exception:
+                khong_doc.append(f.name)
                 continue
+            doc += 1
             if chi_do:
                 tim = quet(van, ten_that)
                 if tim:
@@ -128,5 +152,13 @@ if __name__ == "__main__":
                     f.write_text(moi, encoding="utf-8")
                     tong += n
                     print("   đã che %-3d chỗ trong %s" % (n, f.name))
-    print("\n   tổng: %d chỗ" % tong)
+    if khong_doc:
+        print("   %d tệp không đọc được (không phải chữ UTF-8): %s" % (len(khong_doc), ", ".join(khong_doc[:10])))
+    if doc == 0:
+        print("   không đọc được tệp nào — chưa được báo sạch")
+        sys.exit(2)
+    print("\n   tổng: %d chỗ (đã đọc %d tệp)" % (tong, doc))
     print("   ⚠️ số 0 chỉ đáng tin sau khi chạy: python3 che-pii.py --tu-thu")
+    # --do works as a gate: exit 1 while any PII remains, so callers can stop on the exit code
+    if chi_do and tong > 0:
+        sys.exit(1)
