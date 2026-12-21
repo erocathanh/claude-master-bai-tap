@@ -37,31 +37,69 @@
   };
   const z = window.__zalo = { lists: {}, targets: [], read: [] };
 
+  // The conversation list is virtual and re-renders late: 0.9 to 1.0 s after a scroll while the browser pane is hidden
+  // (measured 02:12 London 16/12/2026). The old fixed 350 ms wait read stale rows and skipped 15 of 131 chats in "Ưu tiên"
+  // and 10 of 61 in "Khác", often the newest ones at the top. So wait until the rendered rows cover the scroll box.
+  const listRows = () => [...document.querySelectorAll('#conversationList .msg-item')];
+  const renderedSpan = sc => {
+    const rows = listRows().map(e => e.getBoundingClientRect());
+    if (!rows.length) return null;
+    const toContent = y => y - sc.getBoundingClientRect().top + sc.scrollTop;
+    return {
+      top: toContent(Math.min(...rows.map(r => r.top))), bottom: toContent(Math.max(...rows.map(r => r.bottom))),
+      rowHeight: rows[0].height,
+    };
+  };
+  const waitRendered = async (sc, ms = 2500) => {
+    const t0 = Date.now();
+    for (;;) {
+      await sleep(60);
+      const span = renderedSpan(sc);
+      if (span && span.top <= sc.scrollTop + 8 && span.bottom >= sc.scrollTop + sc.clientHeight - 8) return span;
+      if (Date.now() - t0 > ms) return span; // the very last screen has an empty footer, so it always ends here
+    }
+  };
+
+  // Returns the number of chats found. z.lastCollect.complete === false means the list was too long for one call (34 s cap).
   z.collect = async (tabName = 'Ưu tiên') => {
+    const t0 = Date.now();
     await switchTab(tabName);
     const sc = listScroller();
     const seen = new Map();
-    const grab = () => {
-      for (const m of document.querySelectorAll('#conversationList .msg-item')) {
+    const grab = overwrite => {
+      for (const m of listRows()) {
         const id = m.getAttribute('anim-data-id');
-        if (!id || seen.has(id)) continue;
+        if (!id || (seen.has(id) && !overwrite)) continue;
         const q = s => { const x = m.querySelector(s); return x ? x.innerText.trim() : ''; };
         const body = m.querySelector('.conv-item-body__main');
         seen.set(id, {
           id, tab: tabName, group: id.startsWith('g'), pinned: m.className.includes('pinned'),
           name: q('.conv-item-title__name'), time: q('.conv-item-title__more'),
           preview: norm(body ? body.innerText : '').slice(0, 160),
+          // Unread messages: a counter badge or the bold «--unread» line (a reaction alone is not counted).
+          // Measured 16/12/2026: both marks sit on the same two rows; «conv-unread-react» marks reactions only.
+          unread: !!(m.querySelector('.z-noti-badge') || m.querySelector('[class*="z-conv-message"][class*="--unread"]')),
         });
       }
     };
-    sc.scrollTop = 0; await sleep(500); grab();
-    for (let i = 0; i < 60; i++) {
-      sc.scrollTop += 500; await sleep(350); grab();
-      if (sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2) break;
-    }
     sc.scrollTop = 0;
+    let steps = 0;
+    let complete = false;
+    for (;;) {
+      const span = await waitRendered(sc);
+      grab(false);
+      complete = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2;
+      if (!span || complete || Date.now() - t0 > 34000) break;
+      sc.scrollTop = Math.max(sc.scrollTop + span.rowHeight, span.bottom - 2 * span.rowHeight); // keep two rows of overlap
+      steps++;
+    }
+    // Read the top again: a chat that got a message during the pass has just jumped there.
+    sc.scrollTop = 0;
+    await waitRendered(sc);
+    grab(true);
     z.lists[tabName] = [...seen.values()].map(c => ({ ...c, ageMin: ageMinutes(c.time) })).sort((a, b) => a.ageMin - b.ageMin);
     if (tabName !== 'Ưu tiên') await switchTab('Ưu tiên');
+    z.lastCollect = { tab: tabName, found: seen.size, complete, steps, sec: Math.round((Date.now() - t0) / 100) / 10 };
     return z.lists[tabName].length;
   };
 

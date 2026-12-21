@@ -28,7 +28,7 @@ Skill chạy trong phiên Claude Code của **app Claude trên máy tính (Claud
 ### Bước 1 — Mở Zalo và để học viên tự quét mã QR
 1. Gọi `mcp__Claude_Browser__preview_start` với `url: https://chat.zalo.me/`.
 2. Chờ vài giây rồi **CHỈ đọc tiêu đề thẻ**: dùng `mcp__Claude_Browser__tabs_context`, hoặc đọc `document.title` qua `mcp__Claude_Browser__javascript_tool` (thay tên tài khoản bằng chữ giữ chỗ trước khi in). **Không gọi `get_page_text`, không chụp màn hình ở bước này**, vì trang có thể đang là màn mã QR.
-3. Tiêu đề «Zalo - <tên tài khoản>» là đã đăng nhập. Tiêu đề khác là trang mã QR: nhờ học viên quét mã bằng điện thoại, **AI không đăng nhập hộ, không đọc chữ hay chụp màn đó**; học viên báo «xong» thì đọc lại tiêu đề.
+3. Tiêu đề «Zalo - <tên tài khoản>» là đã đăng nhập, trừ «Zalo - Đăng nhập Zalo»: đó là màn đăng nhập, hoặc trang vừa tải đang tự vào lại (đo 16/12/2026: khoảng 23 giây sau khi tải thì đã vào). Thấy chữ «Đăng nhập» trong tiêu đề thì chờ 10 giây rồi đo lại, quá 1 phút vẫn vậy mới coi là chưa đăng nhập. Chưa đăng nhập là trang mã QR: nhờ học viên quét mã bằng điện thoại, **AI không đăng nhập hộ, không đọc chữ hay chụp màn đó**; học viên báo «xong» thì đọc lại tiêu đề.
 4. Nếu Zalo báo «Bạn đang mở Zalo trên một Tab khác…», hỏi học viên trước rồi mới bấm «Kích hoạt» và chờ `#conversationList .msg-item` hiện ra.
 
 ### Bước 2 — Nới khung, nạp bộ đọc và lọc bằng danh sách bỏ qua riêng
@@ -37,7 +37,7 @@ Skill chạy trong phiên Claude Code của **app Claude trên máy tính (Claud
 3. Gom danh sách hai mục:
    - `await __zalo.collect('Ưu tiên')`
    - `await __zalo.collect('Khác')`
-   Danh sách trên Zalo là danh sách ảo (chỉ hiện khoảng 15 dòng mỗi lần), bộ đọc tự cuộn để gom đủ và sắp lại theo giờ tin cuối (không bị ghim che mất tin mới).
+   Danh sách trên Zalo là danh sách ảo (chỉ hiện khoảng 15 dòng mỗi lần), bộ đọc tự cuộn, chờ các dòng vẽ xong rồi mới đọc, gom đủ và sắp lại theo giờ tin cuối (không bị ghim che mất tin mới). Mỗi lần gom mất khoảng 9–12 giây. Sau mỗi lần gom, xem `__zalo.lastCollect`: `complete` phải là `true`; ra `false` là danh sách quá dài, chưa đọc tới cuối, gọi gom lại.
 4. Chọn mục tiêu: `__zalo.pickTargets(20, 7)` lấy 20 hội thoại mới nhất ở «Ưu tiên» cộng tin riêng ở «Khác» trong 7 ngày gần nhất (thường là người lạ, có thể là khách mới).
 5. **Lọc trước khi mở** để tránh đánh dấu «đã xem» nhầm lên nhóm gia đình hay thông báo:
    - Đọc danh sách bỏ qua riêng của học viên tại `du-lieu-rieng/zalo/danh-sach-bo-qua.json` (lập từ bản mẫu `references/mau-danh-sach-bo-qua.json`).
