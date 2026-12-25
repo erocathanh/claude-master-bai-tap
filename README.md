@@ -71,4 +71,4 @@ Các bước dưới đây dành cho AI trong Claude Code để cùng bạn làm
 
 ## Nộp bài và hỗ trợ
 
-Đường nộp bài và kênh hỗ trợ nhắc trong các gói chỉ dành cho học viên khoá. Người ngoài khoá làm để tự kiểm, không cần nộp.
+Đường nộp bài và nhóm Zalo của lớp nhắc trong các gói chỉ dành cho học viên khoá. Người ngoài khoá làm để tự kiểm, không cần nộp.

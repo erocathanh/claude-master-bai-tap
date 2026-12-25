@@ -30,7 +30,7 @@ Tệp này dành cho **AI agent** đọc trước khi dẫn học viên khoá **
 - **Bước 4: Kiểm nạp.** Hướng dẫn học viên gõ `/context`, dưới mục **Memory files** phải thấy cả tờ phòng lẫn tờ nhà. Thiếu tờ nào thì kiểm lại chỗ đặt tệp. Giải thích `/context` một câu cho học viên: gõ đúng chữ đó rồi Enter, máy hiện danh sách tệp nó đang đọc. KHÔNG dùng `/memory` để thay thế.
 - **Tự xuất tệp và hướng dẫn nộp:**
   - Máy tự xuất tệp nộp `CLAUDE_nha_[tên gọi tắt].md` (tờ nhà kèm sơ đồ ở cuối). KHÔNG bắt học viên chép tay.
-  - Nhắc nộp tại `https://nop-bai.aiboss.vn/nop/cm/4` và comment ở kênh `daily-checkin`: `✅ Bài tập 5 — Xếp tầng nội quy`. Gói nộp gồm tệp đó và hai ảnh LẦN 1, LẦN 2 đặt cạnh nhau. Chỉ nhắc nộp khi người dùng nói họ là học viên khoá CLAUDE MASTER.
+  - Nhắc nộp tại `https://nop-bai.aiboss.vn/nop/cm/4`. Gói nộp gồm tệp đó và hai ảnh LẦN 1, LẦN 2 đặt cạnh nhau. Chỉ nhắc nộp khi người dùng nói họ là học viên khoá CLAUDE MASTER.
 
 ## Lưu ý bắt buộc
 

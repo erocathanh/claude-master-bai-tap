@@ -127,10 +127,6 @@ Nhắc học viên nộp tại:
 
 `https://nop-bai.aiboss.vn/nop/cm/3`
 
-Và bình luận ở kênh `daily-checkin`:
-
-`✅ Bài tập 4 — DNA sáu lớp của tôi`
-
 Sau đó hỏi:
 
 *“Có chỗ nào trong bộ DNA bạn đọc lại mà thấy chưa giống mình không?”*

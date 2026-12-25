@@ -22,7 +22,7 @@ Tệp này dành cho **AI agent** đọc trước khi dẫn học viên khoá **
 - Dẫn dắt học viên dựng tệp `CLAUDE.md` theo cấu trúc mẫu: **Về dự án**, **Điều cấm** (ít nhất ba điều cụ thể, ranh giới rõ ràng, dễ kiểm chứng), **Cách làm việc** (giữ nguyên 6 luật có sẵn) và **dòng con trỏ để TRỐNG** ở cuối tệp (giữ nguyên dòng này, chưa điền). KHÔNG tự chế khung riêng.
 - Không viết hộ cả tờ. Hỏi từng mục, để học viên trả lời rồi ghi lại đúng ý của họ.
 - Sau khi viết, cắt mọi dòng mà bỏ đi không làm Claude dễ sai.
-- Nhắc nộp tại `https://nop-bai.aiboss.vn/nop/cm/2` và comment ở kênh `daily-checkin`: `✅ Bài tập 3 — Dán tờ dặn dò cho con AI`. Chỉ nhắc nộp khi người dùng nói họ là học viên khoá CLAUDE MASTER.
+- Nhắc nộp tại `https://nop-bai.aiboss.vn/nop/cm/2`. Chỉ nhắc nộp khi người dùng nói họ là học viên khoá CLAUDE MASTER.
 
 ## Lưu ý bắt buộc
 

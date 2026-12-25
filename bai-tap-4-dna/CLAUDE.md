@@ -26,7 +26,7 @@ Tệp này dành cho **AI agent** đọc trước khi dẫn học viên khoá **
 
 - Bảo học viên sao chép nguyên khối câu lệnh rồi dán vào đúng ô chat cũ ở ChatGPT hoặc Gemini, nơi họ đã làm việc thật về sản phẩm này.
 - Không bắt học viên gõ lại phần AI đã tạo.
-- Bảo học viên sao chép **toàn bộ kết quả** và dán lại vào đây. Không có ô chat cũ phù hợp thì dừng và hướng dẫn hỏi kênh hỗ trợ; không dựng DNA từ phỏng đoán.
+- Bảo học viên sao chép **toàn bộ kết quả** và dán lại vào đây. Không có ô chat cũ phù hợp thì dừng và hướng dẫn hỏi trong nhóm Zalo của lớp; không dựng DNA từ phỏng đoán.
 
 ## Bước 3 — Tự dựng tệp DNA đủ sáu lớp
 
@@ -63,5 +63,4 @@ Với mỗi ý: đúng thì giữ; mượn nhầm trí nhớ thì sửa; `CHƯA 
 
 - Nhắc học viên giữ nguyên `bai-tap-3_[tên gọi tắt].md` trong thư mục dự án. Bài tập 5 sẽ gọi đúng tệp này bằng dòng con trỏ, nên không xoá, không đổi tên và không tạo bản rải rác.
 - Nhắc nộp tại `https://nop-bai.aiboss.vn/nop/cm/3` kèm ảnh ô chat cũ đang hiện kết quả. Chỉ nhắc nộp khi người dùng nói họ là học viên khoá CLAUDE MASTER.
-- Nhắc bình luận ở kênh `daily-checkin`: `✅ Bài tập 4 — DNA sáu lớp của tôi`.
 - Kết thúc bằng câu hỏi: *“Có chỗ nào trong bộ DNA bạn đọc lại mà thấy chưa giống mình không?”*

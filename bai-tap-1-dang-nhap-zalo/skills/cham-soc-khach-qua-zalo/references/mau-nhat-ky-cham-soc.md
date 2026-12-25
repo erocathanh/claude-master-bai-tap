@@ -9,6 +9,6 @@
 | 19:34 | Nhóm có chữ CLAUDE MASTER (lớp mẫu) | mình | chọn đúng 1 nhóm, chữ trong ô trùng từng chữ | 1 tin: câu kèm link GitHub | đã gửi · không báo lỗi · link nguyên vẹn · đã bấm kiểm trên điện thoại |
 
 - **Bỏ qua:** không có (chỉ gửi đúng 1 tin vào nhóm đã chọn).
-- **Chưa gửi:** không có (nếu nhóm khoá quyền gửi và không còn nhóm phù hợp, ghi rõ tại đây và hỏi ở kênh hỗ trợ (support) trên Skool).
+- **Chưa gửi:** không có (nếu nhóm khoá quyền gửi và không còn nhóm phù hợp, ghi rõ tại đây, chụp màn hình lỗi rồi hỏi trong nhóm Zalo của lớp).
 - **Lịch sử chat đã lưu:** không lưu ở bài tập gửi link vào nhóm (chỉ dùng `save_zalo_chat.py` khi chăm sóc khách hàng 1-1).
 - **Việc sau:** đã trả khung trình duyệt về cỡ mặc định; nếu muốn gỡ đăng nhập khỏi khung Browser, mở menu `⋯` của khung rồi chọn **Clear browsing data**.
