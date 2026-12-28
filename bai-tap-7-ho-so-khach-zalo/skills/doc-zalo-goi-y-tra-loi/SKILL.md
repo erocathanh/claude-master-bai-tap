@@ -26,10 +26,13 @@ Skill chạy trong phiên Claude Code của **app Claude trên máy tính (Claud
 ## Quy trình 6 bước cho chủ doanh nghiệp và học viên
 
 ### Bước 1 — Mở Zalo và để học viên tự quét mã QR
+0. **Xin chỗ và nhìn trước khi mở, vì Zalo chỉ chạy ở một tab và tab mở sau ngắt tab đang dùng.** Luật đầy đủ ở skill `cham-soc-khach-qua-zalo` của bài tập 1, Luật số 1; skill này tự mang `zalo_tab.py` nên chạy được cả khi máy chưa cài bài tập 1 (AI thay `<thư mục skill này>` bằng đường dẫn đầy đủ của skill trên máy học viên; lần đầu dùng chạy `python3 -I "<thư mục skill này>/references/zalo_tab.py" --self-test`, phải ra «TỰ KIỂM: ĐẠT»):
+   - `python3 -I "<thư mục skill này>/references/zalo_tab.py" take --who "<tên phiên>" --why "đọc Zalo"`, lượt đọc dài thì thêm `--minutes 30`. Mã 3 là phiên khác đang giữ: không mở Zalo, nhắn phiên đó đọc giúp.
+   - Mở `https://chat.zalo.me/robots.txt`, đọc `localStorage.getItem('sh_singleton_web_app') !== null`. Ra `true` là có tab Zalo khác đang chạy, thường là bạn (học viên) đang tự nhắn: chạy `python3 -I "<thư mục skill này>/references/zalo_tab.py" occupied --who "<tên phiên>"` (bạn (học viên) vừa ra lệnh đọc thì thêm `--ordered`), mã 4 thì nhường. Ra `false` thì sang bước 1.
 1. Gọi `mcp__Claude_Browser__preview_start` với `url: https://chat.zalo.me/`.
 2. Chờ vài giây rồi **CHỈ đọc tiêu đề thẻ**: dùng `mcp__Claude_Browser__tabs_context`, hoặc đọc `document.title` qua `mcp__Claude_Browser__javascript_tool` (thay tên tài khoản bằng chữ giữ chỗ trước khi in). **Không gọi `get_page_text`, không chụp màn hình ở bước này**, vì trang có thể đang là màn mã QR.
 3. Tiêu đề «Zalo - <tên tài khoản>» là đã đăng nhập, trừ «Zalo - Đăng nhập Zalo»: đó là màn đăng nhập, hoặc trang vừa tải đang tự vào lại (đo 16/12/2026: khoảng 23 giây sau khi tải thì đã vào). Máy vừa khởi động lại thì tiêu đề có thể chỉ là «Zalo» gần một phút trước khi hiện tên (đo 21/12/2026: giây thứ 56). Trong phút đầu sau khi mở trang, tiêu đề chưa phải «Zalo - <tên tài khoản>» (có chữ «Đăng nhập», hay chỉ là «Zalo») thì chờ 10 giây rồi đo lại; quá 1 phút vẫn vậy mới coi là chưa đăng nhập. Chưa đăng nhập là trang mã QR: nhờ học viên quét mã bằng điện thoại, **AI không đăng nhập hộ, không đọc chữ hay chụp màn đó**; học viên báo «xong» thì đọc lại tiêu đề.
-4. Nếu Zalo báo «Bạn đang mở Zalo trên một Tab khác…», hỏi học viên trước rồi mới bấm «Kích hoạt» và chờ `#conversationList .msg-item` hiện ra.
+4. Nếu Zalo báo «Bạn đang mở Zalo trên một Tab khác…», làm theo Luật số 1 mục 4 của skill `cham-soc-khach-qua-zalo` (ngừng ngay, không gõ không gửi; chạy `zalo_tab.py who`; được mở lại mới bấm «Kích hoạt»; vào lại rồi thì đọc hội thoại xem tin đã đi chưa rồi mới soạn lại) và chờ `#conversationList .msg-item` hiện ra.
 
 ### Bước 2 — Nới khung, nạp bộ đọc và lọc bằng danh sách bỏ qua riêng
 1. Gọi `mcp__Claude_Browser__resize_window` với cỡ `1400×900` (khung hẹp khoảng 800 thì Zalo ẩn cột tin nhắn và không mở được hội thoại).
@@ -78,7 +81,7 @@ Xếp từng hội thoại vào một trong bốn nhóm:
    python3 references/gop_tuong.py du-lieu-rieng/tuong-gop/the-gop-YYYY-MM-DD.json YYYY-MM-DD <tuong-1.json> <tuong-2.json>
    ```
    Thẻ có `last_validated` quá 90 ngày so với ngày chạy sẽ tự chuyển sang tầng `bui` (màu xám), giữ tầng gốc ở `tang_goc`. Bộ gộp tự dừng nếu phát hiện trùng mã thẻ giữa hai tường.
-4. Gọi `resize_window` với `preset: desktop` để trả khung trình duyệt về cỡ ban đầu.
+4. Gọi `resize_window` với `preset: desktop` để trả khung trình duyệt về cỡ ban đầu, đóng tab Zalo rồi trả chỗ bằng `zalo_tab.py free`.
 
 ## Nguồn thứ hai (không bắt buộc): Trang Facebook
 

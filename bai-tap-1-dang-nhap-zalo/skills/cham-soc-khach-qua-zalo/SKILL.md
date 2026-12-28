@@ -12,9 +12,31 @@ description: Quy trình đăng nhập Zalo Web trong trình duyệt có sẵn c�
 - Khi đọc tin hay gửi tin qua Zalo: luôn mở `https://chat.zalo.me/` trong trình duyệt có sẵn của **app Claude Desktop** (phiên ở **thẻ Code**, dùng bộ công cụ `mcp__Claude_Browser__*`). Không mở bằng Chrome bên ngoài, không dùng Playwright.
 - Cách kiểm chỗ chạy (không dùng `ToolSearch` theo từ khoá chung «Claude_Browser» vì công cụ đã nạp sẵn có thể trả «không có»): xem danh sách công cụ đang có — thấy `mcp__Claude_Browser__preview_start`, `tabs_context`, `resize_window`, `javascript_tool`, `computer` là đủ. Chưa thấy thì chạy `ToolSearch` dạng `select:mcp__Claude_Browser__preview_start,mcp__Claude_Browser__tabs_context`. Cả hai cách đều không ra mới dừng và bảo học viên mở lại thẻ Code đúng thư mục gói.
 
+## Luật số 1 — một tab Zalo, một phiên giữ chỗ
+Zalo trên web chỉ chạy ở một tab, và tab mở SAU thắng ngay. Tab đang dùng tối lại, hiện «Bạn đang mở Zalo trên một Tab khác hoặc không sử dụng Zalo quá lâu». Vậy chỉ mở Zalo lên là đã ngắt phiên khác, có khi ngắt chính bạn (học viên) đang gõ tin cho khách.
+- **Phần luôn làm (không cần Python):** mục 3 (mở `robots.txt`, đọc dấu `sh_singleton_web_app` bằng `javascript_tool`), mục 4 phần «ngừng ngay, không gõ và không gửi tiếp», và mục 5 phần đóng tab Zalo.
+- **Công cụ giữ chỗ `zalo_tab.py` (mục 2, các lệnh `occupied`, `who`, `free`, `--self-test`):** chỉ cần khi học viên mở từ hai phiên Claude trở lên cùng dùng Zalo. Máy chưa có Python 3.9 trở lên thì bỏ phần công cụ, vẫn làm phần không cần Python, và dặn học viên chỉ để MỘT phiên Claude dùng Zalo.
+- **Cách AI kiểm máy có Python 3.9 trở lên mà không bật hộp cài (CHƯA RÕ — chưa thử trên máy trắng):**
+  - Trên Mac: chạy `xcode-select -p` trước. Lệnh báo lỗi thì coi như chưa có Python và **không** gọi `python3` (gọi `python3` khi chưa có công cụ dòng lệnh của Apple sẽ bật hộp hỏi cài). Lệnh chạy được mới kiểm `python3 --version` xem có từ 3.9 trở lên không.
+  - Trên Windows: thử `py -3 --version`. Chạy được và từ 3.9 trở lên thì dùng `py -3 -I` thay cho `python3 -I` trong mọi lệnh bên dưới; không được thì coi như chưa có Python.
+1. **Chọn một phiên chuyên giữ Zalo.** Nếu mở nhiều phiên Claude thì chọn một phiên lo Zalo; phiên khác cần đọc hay gửi thì nhắn phiên đó: tên hội thoại, việc cần, và đúng câu bạn (học viên) đã duyệt.
+2. **Xin chỗ TRƯỚC khi mở (chỉ làm khi máy có Python 3.9 trở lên; chưa có thì bỏ mục này và dặn học viên chỉ để MỘT phiên Claude dùng Zalo):** `python3 -I "<thư mục skill này>/references/zalo_tab.py" take --who "<tên phiên>" --why "<việc>"` (AI thay `<thư mục skill này>` bằng đường dẫn đầy đủ của skill trên máy học viên; trên Windows thay `python3 -I` bằng `py -3 -I`; công cụ cần biến `CLAUDE_CODE_SESSION_ID` nên chỉ chạy trong phiên Claude Code hoặc Claude Desktop thẻ Code).
+   - Mã 0: được giữ 10 phút. Cần lâu hơn (đọc nhiều hội thoại, chờ khách trả lời) thì chạy lại `take` trước khi hết giờ, thêm `--minutes`, mỗi lần tối đa 30.
+   - Mã 3: phiên khác đang giữ, lệnh in tên và việc của họ. Không mở Zalo. Nhắn phiên đó, hoặc chờ hết giờ ghi trên màn.
+3. **Nhìn xem có tab Zalo nào đang chạy không, mà không làm ai bị ngắt (luôn làm, không cần Python):** mở `https://chat.zalo.me/robots.txt` (trang trống cùng địa chỉ, không chạy mã của Zalo), rồi qua `javascript_tool` đọc `localStorage.getItem('sh_singleton_web_app') !== null`.
+   - `false`: không ai dùng. Chuyển chính tab đó sang `https://chat.zalo.me/`.
+   - `true`: có một tab Zalo không xin chỗ, thường là bạn (học viên) đang tự nhắn. Khi máy có Python 3.9 trở lên: chạy `python3 -I "<thư mục skill này>/references/zalo_tab.py" occupied --who "<tên phiên>"`, việc bạn (học viên) vừa ra lệnh trong chính phiên này thì thêm `--ordered`. Mã 0 thì mở. Mã 4 thì nhường: đóng tab của mình, thử lại sau 15 phút. Nhường hai lần trong một giờ rồi thì lần thứ ba lệnh cho mở. Khi máy chưa có Python: bỏ lệnh `occupied`, hỏi học viên có đang dùng Zalo Web không trước khi mở (nếu đang dùng thì đóng tab và chờ).
+4. **Đang làm dở mà tab của mình tối lại:** có người vừa mở Zalo ở chỗ khác. **Ngừng ngay, không gõ và không gửi tiếp** (luôn làm, không cần Python). Khi máy có Python 3.9 trở lên: chạy `python3 -I "<thư mục skill này>/references/zalo_tab.py" who`, rồi làm theo mục 2 hay mục 3; chưa có Python thì bỏ lệnh `who`, hỏi học viên trước khi mở lại. Được mở lại thì bấm «Kích hoạt». Vào lại rồi thì đọc hội thoại xem tin đã đi chưa rồi mới soạn lại.
+5. **Xong việc:** luôn đóng tab Zalo (`tabs_close`, không cần Python), rồi chạy `python3 -I "<thư mục skill này>/references/zalo_tab.py" free` khi máy có Python 3.9 trở lên. Không để tab Zalo mở sẵn giữa hai lượt đọc. Quên trả chỗ thì hết giờ là chỗ tự trống.
+6. **Chỉ cần xem tin cũ** thì đọc lịch sử đã lưu trên máy (Bước 4), khỏi mở Zalo.
+- Bạn (học viên) nhắn bằng điện thoại hay ứng dụng Zalo trên máy tính thì không dính luật này: đó là phiên đăng nhập riêng.
+- Có nhiều tài khoản Zalo thì mỗi tài khoản một tệp giữ chỗ: đặt biến `ZALO_TAB_STATE` khác nhau.
+- Luật này đã thử bằng hai tab thật; chưa thử trên Windows và chưa thử hai phiên Claude khác nhau tranh nhau trên Zalo thật. Zalo đổi mã thì dấu `sh_singleton_web_app` có thể đổi tên: đang mở Zalo mà đọc ra `false` là dấu đã đổi, báo người giữ skill.
+- Lần đầu dùng công cụ giữ chỗ (khi máy có Python 3.9 trở lên), chạy `python3 -I "<thư mục skill này>/references/zalo_tab.py" --self-test`, phải ra «TỰ KIỂM: ĐẠT» (trên Windows thay `python3 -I` bằng `py -3 -I`).
+
 ## Bài tập 1: đăng nhập Zalo và gửi link GitHub vào nhóm lớp
 
-Tập bước tối thiểu cho đúng việc của Bài tập 1 (không cần Python, không cần Node.js, không lưu lịch sử chat và không đọc tin cũ của nhóm lớp). Chỉ dùng các hàm của bộ gửi (`window.__zs`); **KHÔNG gọi `collect`, `pickTargets`, `runChunk`, `dump`, `findByName`, `showImage`, `loadOlder`, `exportChat`; không quét danh sách hội thoại.**
+Tập bước tối thiểu cho đúng việc của Bài tập 1 (Python không bắt buộc — chỉ cần khi mở nhiều phiên Claude cùng dùng Zalo; không cần Node.js, không lưu lịch sử chat và không đọc tin cũ của nhóm lớp). Chỉ dùng các hàm của bộ gửi (`window.__zs`); **KHÔNG gọi `collect`, `pickTargets`, `runChunk`, `dump`, `findByName`, `showImage`, `loadOlder`, `exportChat`; không quét danh sách hội thoại.**
 
 0. **Kiểm chỗ chạy.** Xem danh sách công cụ đang có: thấy `mcp__Claude_Browser__preview_start`, `tabs_context`, `resize_window`, `javascript_tool`, `computer` là đủ. Chưa thấy thì chạy `ToolSearch` dạng `select:mcp__Claude_Browser__preview_start,mcp__Claude_Browser__tabs_context`. Nạp thêm công cụ hiện khung bằng `ToolSearch` dạng `select:mcp__ccd_view__show_pane`. Cả hai cách đều không ra bộ công cụ trình duyệt thì dừng và bảo học viên mở lại thẻ Code của app Claude Desktop, chọn đúng thư mục gói.
 1. **Soát dữ liệu mẫu (bắt buộc) và soạn câu trước khi mở Zalo.**
@@ -22,7 +44,7 @@ Tập bước tối thiểu cho đúng việc của Bài tập 1 (không cần P
    - Hỏi học viên dán link hồ sơ GitHub dạng `https://github.com/<ten-nguoi-dung>`. Nếu học viên chưa có tài khoản GitHub: dùng câu `Mình chưa có GitHub` (không tạo tài khoản GitHub hộ, không gõ mật khẩu hộ).
    - Soạn đúng **một câu**: chữ đứng trước, link đứng cuối, sau link không có dấu câu (xem `references/mau-tin-mau.md`), ví dụ: `GitHub của mình: https://github.com/<ten-nguoi-dung>`.
    - Trình đúng câu đó và **chờ học viên gật** mới sang bước 2.
-2. **Mở trang Zalo Web.** Gọi `preview_start` với `url: https://chat.zalo.me/`.
+2. **Mở trang Zalo Web.** Trước khi mở: luôn làm Luật số 1 mục 3; làm thêm mục 2 khi máy có Python 3.9 trở lên (chưa có Python thì bỏ mục 2 và dặn học viên chỉ để MỘT phiên Claude dùng Zalo); chưa được mở thì dừng. Gọi `preview_start` với `url: https://chat.zalo.me/`.
    - Công cụ trình duyệt báo cần quyền trang thì gọi `request_access` đúng địa chỉ nó nêu (ví dụ `chat.zalo.me`, hoặc `id.zalo.me` khi trang chuyển hướng), nhờ học viên bấm cho phép trên thẻ hiện ra, rồi thử lại. (`request_access` chỉ gọi khi công cụ báo.)
    - Kiểm tra kết quả `tabs_context`: nếu khung trình duyệt đang ẩn thì gọi `mcp__ccd_view__show_pane` với `pane: "preview"` để hiện khung cho học viên thấy.
    - **Chưa** gọi `resize_window` ở bước này để tránh làm thu nhỏ mã QR.
@@ -36,7 +58,7 @@ Tập bước tối thiểu cho đúng việc của Bài tập 1 (không cần P
 4. **Sau khi học viên báo «xong».**
    - Chạy lại bước 3 để xác nhận đã vào `Zalo - <ten>`.
    - Chỉ sau khi đã vào được mới gọi `resize_window` cỡ `1400×900` (và gọi lại ở đầu mỗi lượt gửi, vì app có thể đặt lại cỡ khung khi hết lượt).
-   - Nếu thấy hộp thoại «đang mở Zalo trên một Tab khác…»: **hỏi học viên trước** rồi mới bấm «Kích hoạt».
+   - Nếu thấy hộp thoại «đang mở Zalo trên một Tab khác…»: làm theo Luật số 1 mục 4 (ngừng ngay, không gõ không gửi; chạy `zalo_tab.py who` khi máy có Python; được mở lại mới bấm «Kích hoạt»; vào lại rồi thì đọc hội thoại xem tin đã đi chưa rồi mới soạn lại).
    - **Không** bấm «Đồng bộ tin nhắn». Giữ khung trình duyệt hiện suốt lượt.
 5. **Nạp bộ đọc và bộ gửi.**
    - Đọc rồi dán nguyên `references/zalo-reader.js` vào một lần gọi `javascript_tool` — phải trả `'zalo-reader ready'`.
@@ -63,7 +85,7 @@ Tập bước tối thiểu cho đúng việc của Bài tập 1 (không cần P
    - `after()` vẫn chưa ra trạng thái hợp lệ sau 3 lần gọi lại, báo lỗi hay `linkOk()` không ra `ok: true` thì không gõ lại, không bấm gửi lại; nhờ học viên mở đúng hội thoại đó trên điện thoại xem tin đã đến chưa, rồi làm theo lời học viên.
    - **Không** gọi `tail(10)` trong bài tập này.
    - Nhờ học viên mở nhóm trên điện thoại kiểm bằng mắt: tin hiện đủ và bấm vào link ra đúng trang hồ sơ GitHub.
-   - Gọi `__zs.clearSearch()`, trả khung về cỡ cũ bằng `resize_window` (`preset: desktop`), điền nhật ký vào `du-lieu-rieng/nhat-ky-bai-tap-1.md` theo `NHAT-KY-BAI-TAP-KHUNG-TRONG.md`, rồi báo kết quả gọn (đã gửi 1 tin, kết quả kiểm trước khi gửi và các phép đo sau khi gửi, không dán tên người khác).
+   - Gọi `__zs.clearSearch()`, trả khung về cỡ cũ bằng `resize_window` (`preset: desktop`), đóng tab Zalo (và trả chỗ bằng `zalo_tab.py free` khi máy có Python), điền nhật ký vào `du-lieu-rieng/nhat-ky-bai-tap-1.md` theo `NHAT-KY-BAI-TAP-KHUNG-TRONG.md`, rồi báo kết quả gọn (đã gửi 1 tin, kết quả kiểm trước khi gửi và các phép đo sau khi gửi, không dán tên người khác).
    - **Xong bước 8 là xong bài này: báo kết quả rồi dừng. Không tự chuyển sang tư vấn hay chăm sóc khách. Không coi chăm sóc khách qua Zalo là công việc lặp lại của học viên. Học viên muốn làm việc khác thì nhắc mở phiên mới (`Cmd+N` trên Mac, `Ctrl+N` trên Windows) ở thư mục của việc đó.**
 
 ---
@@ -77,13 +99,14 @@ Tập bước tối thiểu cho đúng việc của Bài tập 1 (không cần P
 | bấm gửi | máy chỉ bấm gửi sau khi học viên gật đúng câu đó và qua đủ bước kiểm ở Bước 6 |
 
 ## Bước 1 — Mở và đăng nhập (quy trình chung)
+0. Xin chỗ và nhìn xem có ai đang dùng: Luật số 1 mục 2 và mục 3. Chưa được mở thì dừng ở đây.
 1. Gọi `preview_start` với `url: https://chat.zalo.me/`. Công cụ trình duyệt báo cần quyền trang thì gọi `request_access` đúng địa chỉ nó nêu, nhờ học viên bấm cho phép trên thẻ hiện ra, rồi thử lại. Chưa nới khung trước khi đăng nhập.
 2. Kiểm tra màn mã QR bằng `tabs_context` (chỉ trả `origin`) trước khi chạy bất kỳ lệnh đọc chữ nào. **Không gọi `get_page_text`, không chụp màn hình ở bước này.** Khi `origin` là `chat.zalo.me`, mới kiểm `document.title` và thay tên tài khoản bằng chữ giữ chỗ `document.title.replace(/Zalo - .+/, 'Zalo - <ten>')` trước khi in. Tiêu đề dạng «Zalo - <ten>» kèm ô `#contact-search-input` là đã đăng nhập; tiêu đề có chữ «Đăng nhập» («Zalo - Đăng nhập Zalo») hay chỉ là «Zalo» thì chưa chắc, chờ 10 giây đo lại, quá 1 phút vẫn vậy mới là chưa đăng nhập.
 3. Nếu chưa đăng nhập (trang chuyển sang `id.zalo.me`): hiện khung trình duyệt bằng `mcp__ccd_view__show_pane` (`pane: "preview"`, nạp trước qua `ToolSearch`), rồi nhờ học viên tự đăng nhập:
    - **Đường chính — Quét mã QR:** học viên mở app Zalo trên điện thoại, quét mã trên khung và bấm Đăng nhập trên điện thoại, sau đó gõ «xong». Mã QR hết hạn thì tải lại trang (khi khung vẫn hiện) để lấy mã mới rồi quét lại.
    - **Đường phụ (không dùng trong bài tập này) — Nhập cookie từ trình duyệt:** hộp chọn trang mặc định chọn hết mọi trang trong hồ sơ trình duyệt (có thể gồm email, ngân hàng, cổng thanh toán); nếu học viên tự chọn đường này sau này thì phải bỏ «Chọn tất cả», gõ «zalo» vào ô lọc và chỉ tích `zalo.me`.
    - Máy **không** chụp, **không** phóng to, **không** đọc chữ ở màn mã QR hay hộp chọn cookie.
-4. Nếu Zalo hiện hộp «Bạn đang mở Zalo trên một Tab khác…»: **hỏi học viên trước** rồi mới bấm «Kích hoạt», chờ danh sách hội thoại hiện. **Không** bấm «Đồng bộ tin nhắn».
+4. Nếu Zalo hiện hộp «Bạn đang mở Zalo trên một Tab khác…»: làm theo Luật số 1 mục 4 (ngừng ngay, không gõ không gửi; chạy `zalo_tab.py who`; được mở lại mới bấm «Kích hoạt»; vào lại rồi thì đọc hội thoại xem tin đã đi chưa rồi mới soạn lại), chờ danh sách hội thoại hiện. Để yên quá lâu cũng ra thông báo này; chỗ vẫn của mình và không có tab nào khác thì bấm. **Không** bấm «Đồng bộ tin nhắn».
 5. Sau khi đã đăng nhập, gọi `resize_window` cỡ `1400×900` (khung hẹp dưới khoảng 800 px làm Zalo ẩn cột tin nhắn). Zalo Web trong khung này là một phiên trình duyệt riêng; tắt app hoặc khởi động lại máy có thể xoá cookie đăng nhập tuỳ tuỳ chọn «Keep cookies» trong menu `⋯` của khung.
 
 ## Bước 2 — Nạp bộ đọc và bộ gửi
@@ -127,6 +150,7 @@ Tập bước tối thiểu cho đúng việc của Bài tập 1 (không cần P
 - Lưu nhật ký tách hai trường hợp: làm Bài tập 1 lưu tại `du-lieu-rieng/nhat-ky-bai-tap-1.md` (theo `NHAT-KY-BAI-TAP-KHUNG-TRONG.md`); chăm sóc thường lưu trong `du-lieu-rieng/zalo/` (theo `references/mau-nhat-ky-cham-soc.md`).
 - Báo kết quả gọn trong ô chat; nếu đang chia sẻ màn hình thì chỉ đọc số lượng và trạng thái, không in tên người hay số điện thoại.
 - Trả khung trình duyệt về cỡ mặc định bằng `resize_window` (`preset: desktop`).
+- Đóng tab Zalo rồi trả chỗ: `zalo_tab.py free` (Luật số 1 mục 5).
 
 ## Bẫy đã gặp
 - **Gửi liền hai câu khi khung hẹp:** câu sau có thể rơi mất mà không báo lỗi. Luôn nới khung `1400×900` ở đầu lượt gửi và đo sau từng tin.
@@ -152,3 +176,4 @@ Tập bước tối thiểu cho đúng việc của Bài tập 1 (không cần P
 | `save_zalo_chat.py` | bộ lưu lịch sử chat ra JSON vào `du-lieu-rieng/zalo/lich-su-chat` (tuỳ chọn, cần Python; bài tập không dùng) |
 | `mau-tin-mau.md` | hai khuôn câu mẫu cho bài tập và luật đặt link |
 | `mau-nhat-ky-cham-soc.md` | khuôn nhật ký chăm sóc với ví dụ minh hoạ |
+| `zalo_tab.py` | giữ chỗ tab Zalo cho mọi phiên trên máy: `take`, `occupied`, `free`, `who`; `--self-test` phải ra «TỰ KIỂM: ĐẠT» |
